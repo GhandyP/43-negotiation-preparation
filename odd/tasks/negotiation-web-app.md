@@ -1,5 +1,5 @@
 # Negotiation web app — ODD plan
-Objective: Build a standalone Go + Google ADK web app with a bilingual form, negotiation brief, and contextual chat. Status: implementation authorized; T1 in progress, remaining tasks pending.
+Objective: Build a standalone Go + Google ADK web app with a bilingual form, negotiation brief, and contextual chat. Status: implementation in progress; T1 done, T2 in progress, T3–T8 pending.
 Branch: feat/negotiation-web-app. Delivery: ask-on-risk resolved as `feature-branch-chain`; no publishing planned. Checks: Go tests, HTTP integration tests, browser checks; exact runners established in T1.
 
 ## Specs
@@ -12,10 +12,10 @@ Branch: feat/negotiation-web-app. Delivery: ask-on-risk resolved as `feature-bra
 
 ## Tasks
 
-The user authorized implementation of these work units. T1 is in progress; the remaining tasks are pending. Each unit includes its behavior, tests, and relevant documentation. Route decisions are re-evaluated before execution; independent high-risk verification supplements the listed route.
+The user authorized implementation of these work units. T1 is complete; T2 is in progress and T3–T8 are pending. Each unit includes its behavior, tests, and relevant documentation. Route decisions are re-evaluated before execution; independent high-risk verification supplements the listed route.
 
-- **T1 | S1, S2 | in_progress | inline | commit: —** Establish a standalone Go module, executable HTTP server, environment configuration, and health endpoint; replace the cookbook-only entry point. Compatibility decision: use official ADK Go v1.8.0 (`google.golang.org/adk`, Go 1.25 minimum); v2.6.0 requires Go 1.26.6 while the installed toolchain is 1.26.4 (evidence L10). Tests: default and explicit loopback config, reject non-loopback and malformed/signed/out-of-range ports, no-key health startup, exact health response and method handling, and standalone build. Dependencies: none.
-- **T2 | S1, S4, S5 | pending | inline | commit: —** Define negotiation input, evidence, constraints, draft brief, conversation, and language-preference contracts. Propose deterministic checks for missing context and unsupported limits; distinguish supplied facts from generated assumptions. Tests: valid input, invalid input without state mutation, preservation of user constraints, and supported locale values. Dependencies: T1.
+- **T1 | S1, S2 | done | inline | commit: 50e25f5da62f1ee6b95015b4288aeaf0c8df730c** Establish a standalone Go module, executable HTTP server, environment configuration, and health endpoint; replace the cookbook-only entry point. Compatibility decision: use official ADK Go v1.8.0 (`google.golang.org/adk`, Go 1.25 minimum); v2.6.0 requires Go 1.26.6 while the installed toolchain is 1.26.4 (evidence L10). Tests: default and explicit loopback config, reject non-loopback and malformed/signed/out-of-range ports, no-key health startup, exact health response and method handling, and standalone build. Dependencies: none.
+- **T2 | S1, S4, S5 | in_progress | inline | commit: —** Define negotiation input, evidence, constraints, draft brief, conversation, and language-preference contracts. Propose deterministic checks for missing context and unsupported limits; distinguish supplied facts from generated assumptions. Tests: valid input, invalid input without state mutation, preservation of user constraints, and supported locale values. Dependencies: T1.
 - **T3 | S2, S4, S5 | pending | inline | commit: —** Implement a thin direct ADK/Gemini adapter behind an application interface, with session context, configurable response language, and structured draft output. Keep one focused agent initially; do not require speculative multi-agent infrastructure. Tests: fake-provider output, language instruction, invalid model output, provider error, cancellation, and unavailable credentials. Report real Gemini execution separately from deterministic tests. Dependencies: T2.
 - **T4 | S1, S4, S5 | pending | inline | commit: —** Implement create-negotiation, read-brief, and send-message HTTP operations with bounded request sizes, input validation, isolated sessions, configurable locale, safe error responses, and cancellation. Add request-origin protections appropriate to the chosen session mechanism. Tests: exact HTTP status/payloads, no cross-session context leakage, rejected requests leaving state unchanged, locale handling, and provider failures. Dependencies: T3.
 - **T5 | S1, S4, S5 | pending | inline | commit: —** Build the responsive bilingual form and brief workspace with server-rendered templates, CSS, and minimal browser JavaScript. Define and confirm the visual direction before UI edits. Show empty, validating, loading, success, and error states; distinguish facts, assumptions, questions, and draft suggestions. Checks: Go template/handler tests, locale-toggle tests, keyboard flow, and desktop/mobile browser verification. Dependencies: T4.
@@ -111,10 +111,78 @@ Created branch `feat/negotiation-web-app`. The repository's base `main.go` still
 - Reproduced with a regression case in `internal/config/config_test.go`: `go test ./internal/config` failed on `127.0.0.1:+18081` before the fix (RED).
 - Added strict ASCII-decimal validation before integer conversion. The focused config test now passes (GREEN); `go test ./...`, `go vet ./...`, standalone build, `git diff --check`, `gofmt -l`, and live `/healthz` smoke without `GOOGLE_API_KEY` passed after the fix.
 - Post-fix independent verification passed for the T1 slice: loopback defaults and validation, signed-port rejection, no-key startup, health response/method behavior, and `go test ./...`. It explicitly did not claim the full browser workflow or ADK integration complete; those remain pending in later tasks.
-- T1 remains in progress until the work-unit commit and native RDD assessment are complete.
+- T1 closed after work-unit commit `50e25f5da62f1ee6b95015b4288aeaf0c8df730c` and native assess; overall S1/S2 remain in progress across later work units.
 
 ### L12 — Delivery strategy, verbatim
 
 > Cadena desde rama feature
 
 The estimate exceeds 400 authored lines. The selected `feature-branch-chain` strategy determines future review slices; it does not itself authorize push, PR creation, or merge. No publishing is planned in T1.
+
+### L13 — T1 work-unit close
+
+- Commit: `50e25f5da62f1ee6b95015b4288aeaf0c8df730c` (`feat(web): bootstrap loopback Go server`) on `feat/negotiation-web-app`.
+- Verification: `go test ./internal/config ./internal/http` passed; the signed-port regression was observed RED and `go test ./internal/config` passed after the fix; `go test ./...`, `go vet ./...`, `gofmt -l`, and `git diff --check` passed. A repo-local temporary binary built with `go build -o <temp>/server ./cmd/web` served live GET `/healthz` with `GOOGLE_API_KEY=''`, returning HTTP 200 and `{"status":"ok"}`. Independent post-fix verification passed for the T1 slice.
+- Native assess of the committed range (`baseRef=main`, `committedOnly=true`) returned risk `medium`, `reviewDue=false`, `reviewDueReason=under_budget`; no native review was due.
+- Risk: native medium; the executable server and loopback address guard were independently reviewed. No push, PR, or merge occurred.
+- T1 is complete. Full S1/S2 acceptance and all remaining product behavior are pending.
+
+### L14 — T2 test runner timeout
+
+- The single `go test ./internal/domain` attempt timed out at the synchronous 30-second limit before returning test output. No RED result was observed; the command is treated as a failure.
+- No retry, restart, or background migration was performed. T2 currently has test cases and a contract skeleton in `internal/domain`; behavioral validation has not started.
+- The user authorized exactly one background run bounded by `timeout 120s`; the implementation is waiting for that result before proceeding. No subsequent retry is authorized.
+
+### L15 — T2 retry authorization, verbatim
+
+> Autorizar un intento de 120 s
+
+This authorizes one `timeout 120s go test ./internal/domain` background run only. It does not authorize another retry if the run fails.
+
+### L16 — T2 RED evidence
+
+- Command: `timeout 120s go test ./internal/domain`; exit code 1 after 7 seconds. This was the single user-authorized run. It completed normally with expected assertion failures against the contract stubs; the 120-second timeout did not fire.
+- Observed failures:
+
+```text
+--- FAIL: TestDefaultLanguagePreferenceUsesSpanish (0.00s)
+    domain_test.go:12: DefaultLanguagePreference() = domain.LanguagePreference{Interface:"", Response:""}, want domain.LanguagePreference{Interface:"es", Response:"es"}
+--- FAIL: TestNegotiationInputValidationFindsMissingRequiredDataWithoutMutation (0.00s)
+    domain_test.go:24: Validate() issues = []domain.ValidationIssue(nil), want required objective error
+    domain_test.go:27: Validate() issues = []domain.ValidationIssue(nil), want required fact source error
+--- FAIL: TestNegotiationInputWarnsWhenFactsOrAuthorityAreMissing (0.00s)
+    domain_test.go:42: Validate() issues = []domain.ValidationIssue(nil), want missing facts warning
+    domain_test.go:45: Validate() issues = []domain.ValidationIssue(nil), want missing authority warning
+--- FAIL: TestNegotiationInputRejectsUnsupportedLocales (0.00s)
+    --- FAIL: TestNegotiationInputRejectsUnsupportedLocales/interface_locale (0.00s)
+        domain_test.go:78: Validate() issues = []domain.ValidationIssue(nil), want unsupported locale for language.interface
+    --- FAIL: TestNegotiationInputRejectsUnsupportedLocales/response_locale (0.00s)
+        domain_test.go:78: Validate() issues = []domain.ValidationIssue(nil), want unsupported locale for language.response
+--- FAIL: TestBriefValidationRequiresSourceEvidenceAndAuthorizedConcessions (0.00s)
+    domain_test.go:105: ValidateAgainst() issues = []domain.ValidationIssue(nil), want unsupported evidence error
+    domain_test.go:112: ValidateAgainst() issues = []domain.ValidationIssue(nil), want unsupported authority limit error
+    domain_test.go:118: ValidateAgainst() issues = []domain.ValidationIssue(nil), want authority-required error
+FAIL
+github.com/GhandyP/43-negotiation-preparation/internal/domain 0.004s
+FAIL
+```
+- GREEN: `gofmt -w internal/domain/domain.go internal/domain/domain_test.go && go test ./internal/domain` exited 0; output was `ok github.com/GhandyP/43-negotiation-preparation/internal/domain 0.003s`.
+- `gofmt -l internal/domain` produced no output (formatted). The full-suite and vet attempts are recorded in L17; `git diff --check`, the work-unit commit, and native assess remain pending.
+
+### L17 — T2 full-suite and vet timeout
+
+- `go test ./...` and `go vet ./...` were each run once with a 30-second synchronous limit; both timed out without output or a reported process exit code. They are failures, not passing checks.
+- `gofmt -l internal/domain` returned no output. `git diff --check` has not run.
+- The user explicitly authorized exactly one bounded background attempt of each command, in separate jobs: `timeout 120s go test ./...` and `timeout 120s go vet ./...`. T2 is resumed for those checks only; if either fails or times out, do not retry it.
+
+### L18 — T2 suite/vet authorization, verbatim
+
+> Autorizar ambos una vez (120 s)
+
+This permits exactly one background attempt of each command above and does not authorize retries.
+
+### L19 — T2 full-suite result
+
+- `timeout 120s go test ./...` (`job-2`) exited 0 after 11 seconds. `cmd/web` has no test files; config, domain, and HTTP packages all passed (cached).
+- `timeout 120s go vet ./...` (`job-3`) exited 0 after 12 seconds with no output.
+- `gofmt -l internal/domain` returned no output. `git diff --check`, staging review, the work-unit commit, and native assess remain pending.
