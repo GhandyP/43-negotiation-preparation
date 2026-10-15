@@ -1,68 +1,25 @@
-# 43 — Negotiation preparation
+# Negotiation Preparation
 
-## Goal
+A local web application for preparing evidence-separated negotiation briefs. The project is being rebuilt as a standalone Go application with Google ADK.
 
-Prepare an evidence-separated negotiation brief with scenarios, questions, and concession limits from supplied facts and constraints.
+## Run the local server
 
-## Run the current prototype
+Go 1.25 or newer is required.
 
-From this case directory:
-
-```bash
-export GOOGLE_API_KEY="your-key"
-go run .
+```sh
+go run ./cmd/web
 ```
 
-`internal/adkhelper.Run` uses ADK Go v2.2.0, Gemini, and `gemini-flash-latest`; set `ADK_MODEL` to override the model.
+The server listens on `127.0.0.1:8080` by default. Set `HTTP_ADDR` to another loopback IP and port to change the local address, for example:
 
-Sample prompt:
-
-```text
-Prepare a negotiation brief from these facts and constraints.
+```sh
+HTTP_ADDR=127.0.0.1:9090 go run ./cmd/web
 ```
 
-## What exists now
+The bootstrap exposes `GET /healthz`. It does not require a Google API key; the health endpoint is available before model integration is configured.
 
-- `main.go (exists)` sends facts and constraints to one focused Gemini ADK agent.
-- The output is narrative text; fact sources, priorities, reservation points, concessions, scenarios, and unknowns are not typed.
-- This is intentionally text-only: it does not retrieve records, calculate authorized limits, or communicate with the other party.
+## Product scope
 
-## Missing elements
+The planned MVP is for an individual negotiator and will combine a negotiation form, a structured brief, and contextual chat. It will support Spanish and English. Negotiation content is sensitive: the application defaults to loopback, and this project does not include public deployment, accounts, or durable history.
 
-- **Contract:** Define `NegotiationInput{objective, facts[], constraints[], authority}` -> `Brief{positions[], priorities[], scenarios[], questions[], concessionMatrix[], evidence[]}`.
-- **ADK workflow:** Add fact-extraction and scenario-planning sub-agents with schemas and a negotiation session; prohibit autonomous offer tools.
-- **Domain boundary:** Add CRM/contract/fact retrieval, approval-limit, currency, and audit adapters.
-- **Fixtures and validation:** Cover conflicting facts, missing authority, currency/term differences, impossible concessions, and sensitive information.
-- **Safety:** Separate facts from suggestions, hide confidential strategy from external parties, and require an authorized human before any offer or concession.
-
-## Target structure
-
-```text
-43-negotiation-preparation/
-├── main.go (exists)
-├── README.md (exists)
-├── workflow.go (next)
-├── schema.go (next)
-├── adapters/facts.go (next)
-├── testdata/negotiation.json (next)
-└── main_test.go (next)
-```
-
-## Implementation order
-
-1. Define evidence, priority, scenario, authority, and concession schemas.
-2. Add read-only fact retrieval and a negotiation session.
-3. Implement deterministic limit/currency checks and conflict reporting.
-4. Test missing authority, conflicting facts, and impossible concessions.
-5. Add a human-approved offer draft; never expose or send it automatically.
-
-## Done when
-
-- [ ] Every material fact has a source and every concession has an authority limit.
-- [ ] Conflicts and unknowns are visible in the brief.
-- [ ] Fixtures cover currencies, terms, and sensitive-strategy boundaries.
-- [ ] Offers and concessions remain drafts until an authorized human approves them.
-
-## Next improvement
-
-Define the evidence and authority model before adding any concession or offer action.
+The form, brief workflow, chat, and Google ADK integration are being implemented on the feature branch. No automated offer approval or external communication is in scope.
