@@ -406,3 +406,40 @@ func briefJSONFor(input domain.NegotiationInput) string {
 	}
 	return string(encoded)
 }
+
+func TestGetBriefReturnsDefensiveCopy(t *testing.T) {
+	service := NewService(&fakeGenerator{responses: []string{validBriefJSON()}})
+	if _, err := service.Draft(context.Background(), "session-readable", validInput()); err != nil {
+		t.Fatalf("Draft() error = %v", err)
+	}
+
+	reader, ok := any(service).(interface {
+		GetBrief(string) (domain.Brief, error)
+	})
+	if !ok {
+		t.Fatal("Service does not implement GetBrief(string)")
+	}
+	brief, err := reader.GetBrief("session-readable")
+	if err != nil {
+		t.Fatalf("GetBrief() error = %v", err)
+	}
+	brief.Positions[0].Statement = "caller mutation"
+	brief.Scenarios[0].Assumptions[0] = "caller mutation"
+
+	stored, err := reader.GetBrief("session-readable")
+	if err != nil {
+		t.Fatalf("GetBrief() after mutation error = %v", err)
+	}
+	if got, want := stored.Positions[0].Statement, "Renew before June"; got != want {
+		t.Errorf("stored position statement = %q, want %q", got, want)
+	}
+	if got, want := stored.Scenarios[0].Assumptions[0], "The counterparty is open to renewal"; got != want {
+		t.Errorf("stored scenario assumption = %q, want %q", got, want)
+	}
+	if _, err := reader.GetBrief("missing-session"); !errors.Is(err, ErrSessionNotFound) {
+		t.Errorf("GetBrief(missing session) error = %v, want ErrSessionNotFound", err)
+	}
+	if _, err := reader.GetBrief(" "); !errors.Is(err, ErrInvalidSessionID) {
+		t.Errorf("GetBrief(blank session) error = %v, want ErrInvalidSessionID", err)
+	}
+}

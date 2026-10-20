@@ -47,12 +47,15 @@ func NewHandlerWithService(service NegotiationService) http.Handler {
 }
 
 func (a *apiServer) negotiations(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		w.Header().Set("Allow", http.MethodPost)
+	switch r.Method {
+	case http.MethodGet:
+		a.readBrief(w, r)
+	case http.MethodPost:
+		a.create(w, r)
+	default:
+		w.Header().Set("Allow", "GET, POST")
 		a.writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", nil)
-		return
 	}
-	a.create(w, r)
 }
 
 func (a *apiServer) create(w http.ResponseWriter, r *http.Request) {
@@ -168,6 +171,14 @@ func errorIssues(issues []domain.ValidationIssue) []domain.ValidationIssue {
 		}
 	}
 	return result
+}
+
+func requestSessionID(r *http.Request) (string, bool) {
+	cookie, err := r.Cookie(sessionCookieName)
+	if err != nil || strings.TrimSpace(cookie.Value) == "" {
+		return "", false
+	}
+	return cookie.Value, true
 }
 
 func newSessionID() (string, error) {

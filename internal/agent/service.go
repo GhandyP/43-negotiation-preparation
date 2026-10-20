@@ -138,6 +138,28 @@ func (s *Service) Refine(ctx context.Context, sessionID, message string) (domain
 	return cloneBrief(brief), nil
 }
 
+// GetBrief returns a snapshot of the brief stored for sessionID.
+func (s *Service) GetBrief(sessionID string) (domain.Brief, error) {
+	if s == nil {
+		return domain.Brief{}, ErrGeneratorUnavailable
+	}
+	sessionID = strings.TrimSpace(sessionID)
+	if sessionID == "" {
+		return domain.Brief{}, ErrInvalidSessionID
+	}
+
+	s.mu.RLock()
+	state := s.sessions[sessionID]
+	s.mu.RUnlock()
+	if state == nil {
+		return domain.Brief{}, ErrSessionNotFound
+	}
+
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	return cloneBrief(state.brief), nil
+}
+
 func (s *Service) reserveSession(sessionID string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
