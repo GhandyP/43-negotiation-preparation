@@ -42,6 +42,7 @@ func NewHandlerWithService(service NegotiationService) http.Handler {
 	mux.HandleFunc("/healthz", health)
 	api := &apiServer{service: service}
 	mux.HandleFunc("/api/negotiations", api.negotiations)
+	mux.HandleFunc("/api/negotiations/messages", api.messages)
 	mux.HandleFunc("/api/", api.notFound)
 	return mux
 }

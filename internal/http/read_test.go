@@ -24,6 +24,7 @@ type httpTestGenerator struct {
 	mu            sync.Mutex
 	calls         []recordedGeneration
 	responseFor   func(sessionID, prompt string) string
+	err           error
 	waitForCancel bool
 	started       chan string
 }
@@ -38,6 +39,9 @@ func (g *httpTestGenerator) Generate(ctx context.Context, sessionID, prompt stri
 	if g.waitForCancel {
 		<-ctx.Done()
 		return "", ctx.Err()
+	}
+	if g.err != nil {
+		return "", g.err
 	}
 	if g.responseFor != nil {
 		return g.responseFor(sessionID, prompt), nil

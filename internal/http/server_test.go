@@ -13,11 +13,12 @@ import (
 )
 
 type fakeNegotiationService struct {
-	brief      domain.Brief
-	draft      func(context.Context, string, domain.NegotiationInput) (domain.Brief, error)
-	draftCalls int
-	sessionID  string
-	input      domain.NegotiationInput
+	brief       domain.Brief
+	draft       func(context.Context, string, domain.NegotiationInput) (domain.Brief, error)
+	draftCalls  int
+	refineCalls int
+	sessionID   string
+	input       domain.NegotiationInput
 }
 
 func (s *fakeNegotiationService) Draft(ctx context.Context, sessionID string, input domain.NegotiationInput) (domain.Brief, error) {
@@ -35,6 +36,7 @@ func (s *fakeNegotiationService) GetBrief(string) (domain.Brief, error) {
 }
 
 func (s *fakeNegotiationService) Refine(context.Context, string, string) (domain.Brief, error) {
+	s.refineCalls++
 	return domain.Brief{}, errors.New("not implemented in create test service")
 }
 
