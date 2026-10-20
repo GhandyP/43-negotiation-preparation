@@ -16,7 +16,15 @@ The server listens on `127.0.0.1:8080` by default. Set `HTTP_ADDR` to another lo
 HTTP_ADDR=127.0.0.1:9090 go run ./cmd/web
 ```
 
-The bootstrap exposes `GET /healthz`. It does not require a Google API key; the health endpoint is available before model integration is configured.
+`GET /healthz` remains available without provider credentials. Enable negotiation generation by setting both `GOOGLE_API_KEY` and `GEMINI_MODEL` in the environment before starting the server:
+
+```sh
+export GOOGLE_API_KEY="<your-key>"
+export GEMINI_MODEL="<supported-model-id>"
+go run ./cmd/web
+```
+
+Without both values, the server still starts and keeps `/healthz` available; valid generation requests return a generic `503`. Keep the key out of source control.
 
 ## Product scope
 
