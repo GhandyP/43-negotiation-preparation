@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163f45">
+  <meta name="description" content="A calm workspace for preparing a negotiation with clarity.">
+  <title>Negotiation Preparation</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="/" aria-label="Negotiation Preparation">Negotiation Preparation</a>
+      <div class="locale-control">
+        <label for="interface-locale" data-i18n="interfaceLanguage">Idioma de interfaz</label>
+        <select id="interface-locale" name="interfaceLocale">
+          <option value="es" selected>Español</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-intro" aria-labelledby="page-title">
+      <h1 id="page-title" data-i18n="pageTitle">Prepará tu negociación con claridad.</h1>
+      <p data-i18n="pageIntro">Ordená lo que sabés, lo que necesitás y tus límites. El borrador te ayuda a pensar; las decisiones siguen siendo tuyas.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="preparation-pane" aria-labelledby="form-title">
+        <header class="panel-heading">
+          <h2 id="form-title" data-i18n="formTitle">Tu punto de partida</h2>
+          <p data-i18n="formIntro">Compartí el objetivo, los hechos que lo respaldan y las condiciones que no querés perder de vista.</p>
+        </header>
+
+        <form id="negotiation-form">
+          <div class="field">
+            <label for="objective" data-i18n="objectiveLabel">Objetivo de la negociación</label>
+            <textarea id="objective" name="objective" rows="3" required maxlength="12000" data-i18n-placeholder="objectivePlaceholder" placeholder="¿Qué querés lograr?"></textarea>
+          </div>
+
+          <fieldset class="field-group">
+            <legend data-i18n="factsLegend">Hechos y fuentes</legend>
+            <p class="field-hint" data-i18n="factsHelp">Anotá cada hecho junto con la fuente que lo respalda. No agregues datos que todavía no verificaste.</p>
+            <div id="facts-list">
+              <div class="fact-entry" data-fact-entry>
+                <div class="field">
+                  <label for="fact-statement-1" data-i18n="factStatementLabel">Hecho</label>
+                  <textarea id="fact-statement-1" data-fact-statement rows="2" maxlength="12000" data-i18n-placeholder="factStatementPlaceholder" placeholder="¿Qué sabés?"></textarea>
+                </div>
+                <div class="field">
+                  <label for="fact-source-1" data-i18n="factSourceLabel">Fuente</label>
+                  <input id="fact-source-1" data-fact-source type="text" maxlength="4000" data-i18n-placeholder="factSourcePlaceholder" placeholder="¿De dónde surge?">
+                </div>
+                <button class="remove-fact" type="button" data-remove-fact hidden data-i18n="removeFact">Quitar hecho</button>
+              </div>
+            </div>
+            <button class="secondary-button" id="add-fact" type="button" data-i18n="addFact">Agregar otro hecho</button>
+          </fieldset>
+
+          <div class="field">
+            <label for="constraints" data-i18n="constraintsLabel">Restricciones y condiciones</label>
+            <textarea id="constraints" name="constraints" rows="3" maxlength="12000" data-i18n-placeholder="constraintsPlaceholder" placeholder="Una condición por línea"></textarea>
+            <p class="field-hint" data-i18n="constraintsHint">Incluí plazos, dependencias o condiciones que afectan el acuerdo.</p>
+          </div>
+
+          <div class="field">
+            <label for="concession-limits"><span data-i18n="authorityLabel">Límites para posibles concesiones</span> <span class="optional" data-i18n="optional">opcional</span></label>
+            <textarea id="concession-limits" name="concessionLimits" rows="2" maxlength="8000" data-i18n-placeholder="authorityPlaceholder" placeholder="Un límite por línea"></textarea>
+            <p class="field-hint" data-i18n="authorityHint">Sin límites explícitos, el borrador no sugerirá concesiones.</p>
+          </div>
+
+          <div class="language-pair">
+            <div class="field">
+              <label for="response-locale" data-i18n="responseLanguage">Idioma del borrador</label>
+              <select id="response-locale" name="responseLocale">
+                <option value="es" selected>Español</option>
+                <option value="en">English</option>
+              </select>
+              <p class="field-hint response-language-note" id="response-language-notice" data-i18n="responseLanguageNotice">El idioma se elige al preparar cada borrador. Cambiarlo no modifica un borrador ya creado.</p>
+            </div>
+          </div>
+
+          <button class="primary-button" id="submit-button" type="submit" data-i18n="prepareBrief">Preparar borrador</button>
+        </form>
+        <div class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+      </section>
+
+      <aside class="brief-pane" id="brief-panel" aria-labelledby="brief-title">
+        <header class="brief-heading">
+          <h2 id="brief-title" tabindex="-1" data-i18n="briefTitle">Tu resumen de negociación</h2>
+          <p data-i18n="briefDescription">Un borrador estructurado para revisar, corregir y llevar a la conversación.</p>
+        </header>
+
+        <div class="empty-state" id="brief-empty-state">
+          <p class="empty-title" data-i18n="emptyTitle">El espacio está listo.</p>
+          <p data-i18n="emptyDescription">Cuando prepares un borrador, vas a encontrar posiciones, prioridades, escenarios, preguntas, concesiones, evidencia vinculada a tus hechos y supuestos por verificar.</p>
+          <dl class="brief-outline">
+            <div><dt data-i18n="positionsTitle">Posiciones</dt><dd data-i18n="positionsHint">Qué querés proponer y por qué.</dd></div>
+            <div><dt data-i18n="prioritiesTitle">Prioridades</dt><dd data-i18n="prioritiesHint">Qué importa más y qué lo respalda.</dd></div>
+            <div><dt data-i18n="scenariosTitle">Escenarios</dt><dd data-i18n="scenariosHint">Posibles caminos y sus supuestos.</dd></div>
+            <div><dt data-i18n="questionsTitle">Preguntas por aclarar</dt><dd data-i18n="questionsHint">Lo que conviene confirmar.</dd></div>
+            <div><dt data-i18n="concessionsTitle">Concesiones posibles</dt><dd data-i18n="concessionsHint">Solo dentro de los límites que indiques.</dd></div>
+            <div><dt data-i18n="evidenceTitle">Evidencia vinculada</dt><dd data-i18n="evidenceHint">Afirmaciones conectadas con tus hechos y fuentes.</dd></div>
+            <div><dt data-i18n="assumptionsTitle">Supuestos para verificar</dt><dd data-i18n="assumptionsHint">Puntos que todavía necesitan confirmación.</dd></div>
+          </dl>
+        </div>
+
+        <div id="brief-content" hidden>
+          <section class="brief-section">
+            <h3 data-i18n="positionsTitle">Posiciones</h3>
+            <ul class="brief-list" id="positions-list"></ul>
+          </section>
+          <section class="brief-section">
+            <h3 data-i18n="prioritiesTitle">Prioridades</h3>
+            <ul class="brief-list" id="priorities-list"></ul>
+          </section>
+          <section class="brief-section">
+            <h3 data-i18n="scenariosTitle">Escenarios</h3>
+            <ul class="brief-list" id="scenarios-list"></ul>
+          </section>
+          <section class="brief-section">
+            <h3 data-i18n="questionsTitle">Preguntas por aclarar</h3>
+            <ul class="brief-list" id="questions-list"></ul>
+          </section>
+          <section class="brief-section">
+            <h3 data-i18n="concessionsTitle">Concesiones posibles</h3>
+            <ul class="brief-list" id="concessions-list"></ul>
+          </section>
+          <section class="brief-section evidence-section">
+            <h3 data-i18n="evidenceTitle">Evidencia vinculada</h3>
+            <ul class="brief-list" id="evidence-list"></ul>
+          </section>
+          <section class="brief-section assumptions-section">
+            <h3 data-i18n="assumptionsTitle">Supuestos para verificar</h3>
+            <ul class="brief-list" id="assumptions-list"></ul>
+          </section>
+        </div>
+
+        <section class="context-chat" id="context-chat" aria-labelledby="chat-title" hidden>
+          <header class="chat-heading">
+            <h3 id="chat-title" data-i18n="chatTitle">Refiná este borrador</h3>
+            <p data-i18n="chatDescription">Cada mensaje refina el mismo borrador. El servidor devuelve el borrador actualizado, no una respuesta de chat.</p>
+            <p class="chat-language-note" data-i18n="chatLanguageNotice">Los refinamientos usan el idioma elegido cuando se creó este borrador. El selector de interfaz y el selector del formulario no cambian ese idioma.</p>
+          </header>
+          <p class="chat-history-note" id="chat-history-note" data-i18n="chatHistoryNote">Al volver a abrir esta página se restaura el borrador, no el historial de mensajes. Aquí solo se muestran los mensajes enviados durante esta página.</p>
+          <ol class="chat-turns" id="chat-turns" role="log" aria-labelledby="chat-title" aria-live="polite" aria-relevant="additions"></ol>
+          <form id="chat-form">
+            <div class="field chat-message-field">
+              <label for="chat-message" id="chat-message-label" data-i18n="chatMessageLabel">¿Qué querés revisar o precisar?</label>
+              <textarea id="chat-message" name="message" rows="3" required maxlength="12000" data-i18n-placeholder="chatMessagePlaceholder" placeholder="Por ejemplo: aclarar los riesgos de este escenario"></textarea>
+            </div>
+            <button class="primary-button" id="chat-send-button" type="submit" data-i18n="chatSend">Actualizar borrador</button>
+          </form>
+          <div class="chat-feedback" id="chat-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footerPrivacy">El borrador vive en la memoria de este servidor; no se guarda como historial persistente.</p>
+  </footer>
+</body>
+</html>

@@ -1,33 +1,48 @@
 # Negotiation Preparation
 
-A local web application for preparing evidence-separated negotiation briefs. The project is being rebuilt as a standalone Go application with Google ADK.
+A standalone Go web app for one person preparing a negotiation. Enter an objective, sourced facts, and limits; review a structured brief; then refine that same draft with contextual chat. Go serves the interface and uses the official Google Agent Development Kit (ADK) for Go to generate drafts with Gemini.
 
-## Run the local server
+## Run locally
 
-Go 1.25 or newer is required.
-
-```sh
-go run ./cmd/web
-```
-
-The server listens on `127.0.0.1:8080` by default. Set `HTTP_ADDR` to another loopback IP and port to change the local address, for example:
+Requires Go 1.25 or newer. Start without provider credentials to inspect the interface and check that the server is working:
 
 ```sh
-HTTP_ADDR=127.0.0.1:9090 go run ./cmd/web
+GOOGLE_API_KEY= GEMINI_MODEL= HTTP_ADDR=127.0.0.1:8080 go run ./cmd/web
 ```
 
-`GET /healthz` remains available without provider credentials. Enable negotiation generation by setting both `GOOGLE_API_KEY` and `GEMINI_MODEL` in the environment before starting the server:
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080). In another terminal, `curl -fsS http://127.0.0.1:8080/healthz` should return `{"status":"ok"}`. In this mode the workspace loads, but submitting a valid draft request returns `503` and the form keeps your input. The health endpoint checks the local server, not Gemini.
+
+| Variable | Purpose |
+| --- | --- |
+| `HTTP_ADDR` | Defaults to `127.0.0.1:8080`. Only loopback IP addresses and valid TCP ports are accepted. |
+| `GOOGLE_API_KEY` | Server-side Gemini API key. Set it in your shell or secret manager, not in source control. |
+| `GEMINI_MODEL` | Gemini model ID available to your account. Generation requires both this and `GOOGLE_API_KEY`. |
+
+## Walk through a fictional negotiation
+
+This walkthrough requires a configured Gemini provider and sends the sample to Google. If you do not want to make an external request, use the credential-free check above and the fake-provider tests below instead.
+
+1. Set both provider variables in your environment and run `go run ./cmd/web`. Open the server's loopback URL.
+2. Enter **Renew a fictional software license without exceeding the current budget** as the objective. Add **The renewal quote is $10,000** as a fact and **Fictional vendor quote Q-001** as its source. Add **Decide by Friday** as a constraint. Leave concession limits blank to see a draft without suggested concessions.
+3. Choose a **Draft language** and submit. Review linked evidence and assumptions separately. Check the draft against your own sources; a linked source is not independently verified.
+4. In **Refine this draft**, enter **Add questions about renewal notice and payment terms**. The same brief updates; the server does not return a separate chat reply.
+5. Change the interface language. Spanish is the default; English is also available. This changes the interface, not the language of an existing brief or its refinements. Choose a different draft language before creating a new brief to change the response language.
+6. Reload while the server is still running and the session cookie is available. The latest brief returns, but the visible chat transcript does not. In a separate private browser session, the workspace starts empty.
+
+## Verify without a provider
 
 ```sh
-export GOOGLE_API_KEY="<your-key>"
-export GEMINI_MODEL="<supported-model-id>"
-go run ./cmd/web
+go test ./...
+go test -race ./...
+go vet ./...
+go build -o /tmp/negotiation-preparation ./cmd/web
+node --test internal/http/ui/chat_test.cjs
 ```
 
-Without both values, the server still starts and keeps `/healthz` available; valid generation requests return a generic `503`. Keep the key out of source control.
+The tests use local doubles instead of Gemini credentials. The Node tests run against a simulated DOM and do not replace a browser walkthrough. For an offline run, the Go modules must already be cached; set `GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off` to prevent toolchain and module downloads.
 
-## Product scope
+## Architecture and limits
 
-The planned MVP is for an individual negotiator and will combine a negotiation form, a structured brief, and contextual chat. It will support Spanish and English. Negotiation content is sensitive: the application defaults to loopback, and this project does not include public deployment, accounts, or durable history.
+`cmd/web` wires the loopback server and provider configuration. `internal/http` serves the embedded HTML, CSS, and JavaScript plus the session-bound JSON API. `internal/domain` defines the brief and validates its evidence links and concession limits. `internal/agent` maintains session context in memory and uses the ADK adapter for generation.
 
-The form, brief workflow, chat, and Google ADK integration are being implemented on the feature branch. No automated offer approval or external communication is in scope.
+This is a local, single-user app without accounts, durable storage, or a public deployment setup. Restarting the server clears its state. The app does not approve or send offers or contact counterparties. When Gemini is enabled, negotiation input and refinement context are sent to Google: use fictional data for demos and don't submit confidential information without permission.
